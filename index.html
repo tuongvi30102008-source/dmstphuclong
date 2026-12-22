@@ -1,42 +1,457 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tea Lab Độc Bản</title>
-  <meta name="description" content="Prototype đề án: Phúc Long Tea Lab – #TràĐộcBản, Tea Passport, Avatar Studio và cộng đồng chia sẻ công thức.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4f6038">
+<title>Gửi bố, chúc mừng 22/12</title>
+<meta name="description" content="Thư con gửi bố nhân ngày 22/12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script>
+/* ============ SỬA NỘI DUNG Ở ĐÂY ============ */
+const THIEP = {
+  goCua:   "Cốc cốc cốc, bố ơi mở cửa!",
+  moThu:   "(Chạm vào dấu sáp để mở thư nhé)",
+  chao:    "Gửi bố yêu,",
+  chuc:    "Chúc mừng ngày 22/12!",
+  // mỗi dòng là một đoạn của lá thư
+  thu: [
+    "Nhân ngày thành lập Quân đội Nhân dân Việt Nam, con chúc bố luôn mạnh khoẻ, bình an, vững vàng và thật nhiều niềm vui.",
+    "Con cảm ơn bố vì luôn quan tâm, yêu thương và chiều chuộng con. Con sẽ cố gắng học tập thật giỏi để sau này bố được đi mua sắm không cần nhìn giá và đi nghỉ dưỡng ở thật nhiều nơi.",
+    "Có những điều con ít khi nói thành lời, nên hôm nay con gửi hết vào lá thư này. Con tự hào vì được làm con của bố.",
+  ],
+  ket:     "Con yêu bố nhiều!",
+  kyTen:   "Con của bố",
+  damAnh:  "Bố và con",
+  diaNhac: "Chạm vào đĩa nhạc để nghe\nbản nhạc con dành tặng bố",
+  loiNhan: "Món quà nhỏ tặng bố, mong là bố sẽ thích. Con yêu bố nhiều!",
+};
+/* Muốn dùng bài hát riêng: đặt file tên nhac.mp3 cạnh file này. */
+</script>
+
+<style>
+  :root { --wine:#5e1220; --mint:#cbdcd2; --paper:#f7f3ea; --cream:#fdf9ee; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; overflow:hidden; }
+  body { background:#51633a; color:#fff; font-family:"Lora",Georgia,serif; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  #bg { position:fixed; inset:0; width:100%; height:100%; }
+  .scene { position:fixed; inset:0; }
+  .scene[hidden] { display:none; }
+  .comp { position:absolute; left:50%; top:50%; transform-origin:0 0; }
+  .comp > * { position:absolute; }
+  svg { display:block; width:100%; height:100%; overflow:visible; }
+  .art { pointer-events:none; }
+  .hot { transition:translate .3s, scale .3s, filter .3s; }
+  @media (hover:hover) { .hot:hover { translate:0 -6px; filter:brightness(1.04); } }
+  .hot:active { scale:.97; }
+  :focus-visible { outline:3px solid #f3d77e; outline-offset:5px; border-radius:6px; }
+  .shadow { filter:drop-shadow(0 6px 9px rgba(20,28,10,.42)); }
+
+  .back { position:fixed; left:50%; bottom:max(16px,env(safe-area-inset-bottom)); translate:-50% 0; z-index:5;
+    background:#5c1019; color:#fff; min-height:44px; padding:8px 24px; border-radius:99px; font-size:18px; box-shadow:0 4px 12px rgba(0,0,0,.35); }
+  .back[hidden] { display:none; }
+
+  /* ----- hiện dần ----- */
+  @keyframes up { from { opacity:0; transform:translateY(34px) rotate(var(--r,0deg)); } to { opacity:1; transform:rotate(var(--r,0deg)); } }
+  @keyframes grow { from { opacity:0; transform:scale(.3) rotate(calc(var(--r,0deg) - 25deg)); } to { opacity:1; transform:rotate(var(--r,0deg)); } }
+  @keyframes fade { from { opacity:0; } to { opacity:1; } }
+  .up,.grow,.tilt { transform:rotate(var(--r,0deg)); }
+  .up { animation:up .8s cubic-bezier(.2,.8,.3,1) both; animation-delay:var(--d,0s); }
+  .grow { animation:grow .8s cubic-bezier(.3,1.3,.5,1) both; animation-delay:var(--d,.4s); }
+  .fade { animation:fade .7s both; animation-delay:var(--d,.6s); }
+  .w { opacity:0; animation:fade .5s forwards; animation-delay:var(--d); }
+
+  /* ----- ảnh ----- */
+  .ph { display:block; background-image:url(anh-bo.jpg); background-repeat:no-repeat; background-color:#c8c2b4; }
+  .pola { background:#fbf8f0; box-shadow:0 6px 16px rgba(20,28,10,.45); display:flex; flex-direction:column; padding:10px; }
+  .pola .ph { width:100%; }
+  .pola .cap { flex:1; display:grid; place-items:center; color:var(--wine); font-family:"Dancing Script",cursive; font-weight:600; font-size:32px; }
+  .clip { position:absolute; width:26px; height:70px; right:24px; top:-20px; }
+
+  .hint { font-size:21px; line-height:1.2; text-align:center; pointer-events:none; }
+  .hint.dark { color:var(--wine); }
+  .arrow { pointer-events:none; }
+  .arrow path { fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ----- màn 1 ----- */
+  #s1 .say { left:0; width:620px; text-align:center; font-size:29px; }
+  #s1 .env { left:50px; top:80px; width:520px; height:330px; perspective:1100px; }
+  #s1 .env > * { position:absolute; inset:0; }
+  .flap { transform-origin:50% 0; transition:transform .75s cubic-bezier(.5,0,.3,1); }
+  #s1.open .flap { transform:rotateX(180deg); }
+  #sealBtn { left:253px; top:228px; width:114px; height:114px; animation:beat 2.2s ease-in-out infinite; transition:opacity .3s; }
+  #s1.open #sealBtn { animation:none; }
+  @keyframes beat { 0%,60%,100% { transform:none; } 70% { transform:scale(1.08) rotate(-4deg); } 82% { transform:scale(1.04) rotate(4deg); } }
+
+  /* ----- lá thư ----- */
+  .letter { color:var(--wine); }
+  .letter .bgl { position:absolute; inset:0; }
+  .letter .txt { position:relative; text-align:center; }
+  .hi { font-family:"Great Vibes",cursive; font-weight:400; line-height:1.15; }
+  .hand { font-family:"Dancing Script",cursive; font-weight:600; color:#3c1a1c; }
+  #s2 .letter { left:118px; top:82px; width:252px; height:350px; --r:-7deg; }
+  #s2 .letter .txt { padding:42px 40px 0 38px; }
+  #s2 .hi { font-size:29px; } #s2 .hand { font-size:16.5px; line-height:1.45; margin-top:10px; }
+
+  #s3 .letter { left:var(--lx); top:var(--ly); width:var(--lw); height:var(--lh); }
+  #s3 .txt { height:100%; display:flex; flex-direction:column; justify-content:center; padding:0 var(--lp); }
+  #s3 .hi { font-size:var(--hf); }
+  #s3 .hand { font-size:var(--lf); line-height:1.5; margin-top:.75em; }
+  #s3 .sign { font-family:"Great Vibes",cursive; font-size:calc(var(--hf)*.9); margin-top:.15em; }
+  #s3 { --lx:235px; --ly:10px; --lw:480px; --lh:670px; --lp:62px; --hf:38px; --lf:19px; }
+  #s3 .env { left:10px; top:60px; width:330px; height:398px; }
+  #s3 .f1 { left:112px; top:462px; width:180px; height:198px; } #s3 .f2 { left:650px; top:170px; width:110px; height:110px; }
+  #s3 .f3 { left:150px; top:320px; width:110px; height:210px; }
+  .portrait #s3 { --lx:15px; --ly:40px; --lw:450px; --lh:790px; --lp:52px; --hf:43px; --lf:22px; }
+  .portrait #s3 .env { left:0; top:-8px; }
+  .portrait #s3 .f1 { left:-6px; top:715px; width:140px; height:150px; } .portrait #s3 .f2 { left:385px; top:50px; width:92px; height:92px; }
+  .portrait #s3 .f3 { display:none; }
+
+  /* ----- đĩa nhạc ----- */
+  #s4 .vinyl { left:350px; top:75px; width:340px; height:340px; border-radius:50%; }
+  #s4 .disc { width:100%; height:100%; animation:spin 4s linear infinite paused; }
+  .playing #s4 .disc, #s4.playing .disc { animation-play-state:running; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #s4 .p0,#s4 .p1 { left:60px; top:50px; width:370px; height:410px; }
+  #s4 .p1 { --r:-2deg; } #s4 .p0 { --r:5deg; }
+  #s4 .p1 { padding:17px; } #s4 .p1 .ph { height:310px; }
+  #s4 .say { left:0; top:500px; width:720px; text-align:center; font-size:25px; line-height:1.4; white-space:pre-line; }
+  #s4 .f1 { left:-6px; top:260px; width:150px; height:225px; --r:-28deg; } #s4 .f2 { left:575px; top:290px; width:120px; height:190px; --r:24deg; } #s4 .f3 { left:500px; top:315px; width:110px; height:175px; --r:-6deg; }
+  #s4 .notes { left:630px; top:20px; width:80px; height:80px; }
+  #s4.playing .notes { animation:bob 1.2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(-12px) rotate(8deg); } }
+  .portrait #s4 .p0,.portrait #s4 .p1 { left:28px; top:24px; }
+  .portrait #s4 .vinyl { left:150px; top:320px; width:320px; height:320px; }
+  .portrait #s4 .say { width:480px; top:672px; }
+  .portrait #s4 .f1 { left:0; top:400px; } .portrait #s4 .f2 { left:385px; top:500px; } .portrait #s4 .f3 { display:none; }
+  .portrait #s4 .notes { left:400px; top:240px; }
+
+  /* ----- bông hoa ----- */
+  #s6 .msg { left:190px; top:220px; width:240px; height:220px; display:grid; place-content:center; text-align:center; color:var(--wine); font-size:24px; line-height:1.4; font-weight:500; text-wrap:balance; }
+  .petal { transform-origin:0 0; animation:petal .9s cubic-bezier(.3,1.3,.5,1) both; animation-delay:var(--d); }
+  @keyframes petal { from { opacity:0; transform:scale(.05) rotate(-40deg); } to { opacity:1; transform:none; } }
+  .stars { position:fixed; inset:0; overflow:hidden; pointer-events:none; }
+  .stars i { position:absolute; top:-40px; animation:fall linear infinite; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(420deg); } }
+
+  /* chuyển cảnh kiểu Canva: vật giống nhau sẽ bay sang vị trí mới */
+  #s1 .env,#s2 .envback,#s3 .env { view-transition-name:env; }
+  #s1 #sealBtn,#s2 .seal,#s3 .seal { view-transition-name:seal; }
+  #s2 .letter,#s3 .letter { view-transition-name:letter; }
+  #s2 .pola,#s4 .p1 { view-transition-name:pola; }
+  #s2 .envfront { view-transition-name:envfront; }
+  ::view-transition-group(*) { animation-duration:.8s; animation-timing-function:cubic-bezier(.4,0,.2,1); }
+  ::view-transition-group(root) { animation-duration:.5s; }
+
+  @media (prefers-reduced-motion:reduce) {
+    *,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation-duration:.01s !important; animation-delay:0s !important; transition-duration:.01s !important; animation-iteration-count:1 !important; }
+    .stars { display:none; }
+  }
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <a href="#home" class="brand">
-      <span class="brand-mark">🍃</span>
-      <span><b>Phúc Long</b> <em>Tea Lab</em></span>
-    </a>
-    <nav class="nav" id="nav">
-      <a href="#home" data-nav="home"><span>🏠</span><small>Trang chủ</small></a>
-      <a href="#tealab" data-nav="tealab"><span>🧪</span><small>Tea Lab</small></a>
-      <a href="#community" data-nav="community"><span>💬</span><small>Cộng đồng</small></a>
-      <a href="#hubs" data-nav="hubs"><span>📍</span><small>Hub</small></a>
-      <a href="#profile" data-nav="profile" class="nav-me"><span id="navAvatar">👤</span><small>Tôi</small></a>
-    </nav>
-  </header>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+  <radialGradient id="gWine" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#a3284f"/><stop offset=".55" stop-color="#74122f"/><stop offset="1" stop-color="#3d0618"/></radialGradient>
+  <radialGradient id="gPink" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#e3a6bd"/><stop offset=".6" stop-color="#bd6d8d"/><stop offset="1" stop-color="#7f3b5b"/></radialGradient>
+  <linearGradient id="gIvory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffef8"/><stop offset=".6" stop-color="#f1ecd6"/><stop offset="1" stop-color="#c9cba0"/></linearGradient>
+  <linearGradient id="gCalla" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="#4d0a20"/><stop offset=".5" stop-color="#9b2348"/><stop offset="1" stop-color="#5c0f29"/></linearGradient>
+  <linearGradient id="gStem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4d6330"/><stop offset=".5" stop-color="#91a65f"/><stop offset="1" stop-color="#4b5f2e"/></linearGradient>
+  <linearGradient id="gSpad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9a640"/><stop offset=".5" stop-color="#f8df8d"/><stop offset="1" stop-color="#c08a2a"/></linearGradient>
+  <radialGradient id="gWax" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b03a35"/><stop offset=".5" stop-color="#7d1717"/><stop offset="1" stop-color="#480809"/></radialGradient>
+  <radialGradient id="gLabel" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#a02a2a"/><stop offset="1" stop-color="#5a0d12"/></radialGradient>
+  <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#d29c33"/></linearGradient>
+  <linearGradient id="gFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece7da"/><stop offset="1" stop-color="#fffdf6"/></linearGradient>
+  <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fdfaf1"/><stop offset=".5" stop-color="#e2ddcf"/><stop offset="1" stop-color="#fdfaf1"/></linearGradient>
+  <pattern id="pFlor" width="210" height="170" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="#8f9270" stroke-width="1.1" opacity=".42" stroke-linecap="round">
+      <path d="M12 160 C 40 120 60 100 112 84 M50 118 C 46 100 34 92 22 88 M74 100 C 88 104 100 114 104 128 M150 40 C 172 32 190 18 204 4 M168 33 C 170 46 180 54 192 56"/>
+    </g>
+    <g fill="#d9cfa4" opacity=".3"><path d="M112 84 C 92 62 104 40 122 44 C 130 26 156 34 150 54 C 168 60 162 86 142 82 C 136 98 116 98 112 84Z"/><path d="M22 88 C 6 80 8 62 22 66 C 28 54 42 62 36 74 C 40 84 30 92 22 88Z"/></g>
+    <g fill="#c9ccb4" opacity=".35"><path d="M104 128 C 96 140 104 152 116 146 C 124 136 116 126 104 128Z"/></g>
+  </pattern>
+  <filter id="fs" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#39331f" flood-opacity=".42"/></filter>
+</defs></svg>
 
-  <main id="app" class="app" tabindex="-1"></main>
+<canvas id="bg" aria-hidden="true"></canvas>
 
-  <footer class="foot">
-    Prototype phục vụ đề án học tập “Viết Câu Chuyện Trà Độc Bản” – không phải sản phẩm chính thức của Phúc Long.
-  </footer>
+<section class="scene" id="s1"><div class="comp" data-l="620,480">
+  <p class="say fade" style="top:14px;--d:.2s" data-t="goCua"></p>
+  <div class="env shadow"><div data-art="envBody"></div><div class="flap" data-art="envFlap"></div></div>
+  <button id="sealBtn" class="shadow" aria-label="Mở thư" data-art="seal"></button>
+  <p class="say fade" style="top:432px;font-size:25px;--d:.6s" data-t="moThu"></p>
+</div></section>
 
-  <div id="modal" class="modal" hidden></div>
-  <div id="toasts" class="toasts" aria-live="polite"></div>
+<section class="scene" id="s2" hidden><div class="comp" data-l="680,700">
+  <div class="envback art shadow" style="left:90px;top:110px;width:480px;height:560px" data-art="envBack"></div>
+  <button class="letter hot tilt shadow" data-go="3" aria-label="Đọc lá thư">
+    <span class="bgl" data-lace="252,350,15"></span>
+    <span class="txt" style="display:block"><span class="hi" style="display:block" data-t="chao"></span><span class="hand" style="display:block" id="peek"></span></span>
+  </button>
+  <button class="pola hot tilt" data-go="4" aria-label="Xem tấm hình" style="left:334px;top:165px;width:232px;height:246px;--r:7deg"><span class="ph" data-crop="W" data-size="212,190" style="height:190px"></span></button>
+  <div class="envfront art" style="left:90px;top:330px;width:480px;height:340px" data-art="envFront"></div>
+  <div class="art grow shadow" style="left:22px;top:128px;width:110px;height:230px;--r:-6deg" data-art="glad"></div>
+  <div class="art grow shadow" style="left:36px;top:206px;width:108px;height:162px;--r:4deg;--d:.5s" data-art="calla"></div>
+  <div class="art grow shadow" style="left:26px;top:300px;width:130px;height:143px;--r:-14deg;--d:.6s" data-art="anthW"></div>
+  <div class="art grow shadow" style="left:528px;top:262px;width:118px;height:130px;--r:16deg;--d:.6s" data-art="anthP"></div>
+  <button class="seal hot shadow" data-go="6" aria-label="Mở món quà dưới dấu sáp" style="left:270px;top:452px;width:122px;height:122px" data-art="seal"></button>
+  <p class="hint fade" style="left:22px;top:40px;width:130px;--d:.9s">Bấm vào thư</p>
+  <svg class="arrow fade" style="left:148px;top:50px;width:60px;height:40px;--d:1s" viewBox="0 0 60 40"><path d="M4 6 C 28 -2 46 8 50 32 M41 25 L50 33 L56 22"/></svg>
+  <p class="hint fade" style="left:572px;top:70px;width:104px;--d:1s">Bấm vào tấm hình</p>
+  <svg class="arrow fade" style="left:576px;top:130px;width:60px;height:50px;--d:1.1s" viewBox="0 0 60 50"><path d="M54 4 C 52 26 34 38 8 36 M18 27 L7 36 L18 45"/></svg>
+  <p class="hint dark fade" style="left:104px;top:470px;width:100px;--d:1.2s">Bấm vào dấu sáp</p>
+  <svg class="arrow fade" style="left:196px;top:512px;width:66px;height:40px;color:#5e1220;--d:1.3s" viewBox="0 0 66 40"><path d="M4 14 C 20 34 42 34 60 18 M46 16 L61 17 L58 32"/></svg>
+</div></section>
 
-  <script src="data.js?v=7"></script>
-  <script src="store.js?v=7"></script>
-  <script src="avatar.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+<section class="scene" id="s3" hidden><div class="comp" data-l="780,690" data-p="480,870">
+  <div class="env art shadow" data-art="envOpen"></div>
+  <article class="letter shadow"><div class="bgl" id="bigLace"></div><div class="txt" id="big"></div></article>
+  <div class="f3 art grow shadow" style="--r:-12deg" data-art="glad"></div>
+  <div class="f1 art grow shadow" style="--r:-10deg;--d:.5s" data-art="anthW"></div>
+  <div class="f2 art grow shadow" style="--d:.7s" data-art="ranun"></div>
+</div></section>
+
+<section class="scene" id="s4" hidden><div class="comp" data-l="720,590" data-p="480,760">
+  <button class="vinyl shadow" id="vinyl" aria-label="Bật hoặc tắt nhạc" aria-pressed="false"><span class="disc" style="display:block" data-art="vinyl"></span></button>
+  <div class="pola p0 tilt"></div>
+  <figure class="pola p1 tilt"><span class="ph" role="img" aria-label="Bố ôm con" data-crop="W" data-size="337,310"></span><figcaption class="cap" data-t="damAnh"></figcaption><span class="clip" data-art="clip"></span></figure>
+  <div class="f1 art grow shadow" data-art="calla"></div>
+  <div class="f3 art grow shadow" style="--d:.5s" data-art="peace"></div>
+  <div class="f2 art grow shadow" style="--d:.6s" data-art="peace"></div>
+  <div class="notes art" data-art="notes"></div>
+  <p class="say fade" id="vinylSay" data-t="diaNhac"></p>
+</div></section>
+
+<section class="scene" id="s6" hidden>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="comp" data-l="620,620">
+    <div class="art shadow" style="inset:0" data-art="flower"></div>
+    <p class="msg" id="msg"></p>
+  </div>
+</section>
+
+<button class="back" id="back" hidden>← Quay lại</button>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---------- hình vẽ ---------- */
+const svg = (vb, s, ex = "") => `<svg viewBox="${vb}" aria-hidden="true" ${ex}>${s}</svg>`;
+const star = (r, q = .4) => Array.from({ length: 10 }, (_, i) => {
+  const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? r * q : r;
+  return `${(Math.cos(a) * d).toFixed(1)},${(Math.sin(a) * d).toFixed(1)}`;
+}).join(" ");
+const paper = (d, fill = "#fbf8ef", ex = 'filter="url(#fs)"') => `<g ${ex}><path d="${d}" fill="${fill}"/><path d="${d}" fill="url(#pFlor)"/></g>`;
+
+const HEART = "M100 52 C 72 4 6 16 11 84 C 16 142 76 172 106 212 C 128 172 192 138 189 80 C 186 18 126 6 100 52Z";
+const anth = (g, vein) => svg("0 0 200 220", `
+  <path d="${HEART}" fill="url(#${g})"/>
+  <g fill="none" stroke="${vein}" stroke-width="2" opacity=".5"><path d="M101 56 C 98 110 102 160 106 208 M100 62 C 66 60 36 80 26 112 M101 70 C 74 90 60 120 62 146 M102 62 C 136 58 166 76 176 108 M102 72 C 130 90 144 118 142 146"/></g>
+  <path d="M28 66 C 34 34 62 28 80 44 C 58 44 42 56 34 82Z" fill="#fff" opacity=".28"/><path d="M128 40 C 150 28 172 44 174 70 C 162 52 148 46 128 40Z" fill="#fff" opacity=".22"/>
+  <path d="M100 62 C 112 46 132 34 152 8" fill="none" stroke="#5a2a12" stroke-width="17" stroke-linecap="round" opacity=".35" transform="translate(3 5)"/>
+  <path d="M100 62 C 112 46 132 34 152 8" fill="none" stroke="url(#gSpad)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M100 62 C 112 46 132 34 152 8" fill="none" stroke="#b07f25" stroke-width="10" stroke-dasharray="1.5 4" opacity=".55"/>`);
+
+const bloom = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">` +
+  [0, 60, 120, 180, 240, 300].map((a, i) => `<path transform="rotate(${a})" d="M0 0 C -16 -8 -20 -28 -9 -36 C -5 -42 4 -40 7 -37 C 20 -30 15 -8 0 0Z" fill="${i % 2 ? "#fffef9" : "#f1f1e2"}" stroke="#cfd2b6" stroke-width=".8"/><path transform="rotate(${a})" d="M0 -3 L0 -20" stroke="#b9c58c" stroke-width="1.6" opacity=".7"/>`).join("") +
+  `<circle r="5" fill="#dfe6b4"/><path d="M0 0 L5 -13 M0 0 L-2 -14 M0 0 L10 -9" stroke="#c9b45f" stroke-width="1.4"/></g>`;
+
+const wax = (() => { // viền sáp chảy lồi lõm
+  const n = 9, pts = [];
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * Math.PI * 2, r = 54 + 4.2 * Math.sin(a * n / 1.5 + .6) + 2.4 * Math.sin(a * 4 + 2);
+    pts.push(`${(60 + Math.cos(a) * r).toFixed(1)} ${(60 + Math.sin(a) * r).toFixed(1)}`);
+  }
+  return "M" + pts.join("L") + "Z";
+})();
+const leafRing = (r, n, c) => Array.from({ length: n }, (_, i) => { const a = 40 + i * (280 / (n - 1)); return `<path transform="rotate(${a + 180}) translate(0 ${-r}) rotate(${i < n / 2 ? 60 : -60})" d="M0 4 C -4 0 -3 -5 0 -8 C 3 -5 4 0 0 4Z" fill="${c}"/>`; }).join("");
+
+function lace(w, h, n) { // giấy viền ren
+  const edge = (ins, bump) => {
+    const pts = [], K = 720, p = 2.7;
+    for (let i = 0; i < K; i++) {
+      const t = i / K * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+      pts.push([w / 2 + Math.sign(c) * Math.abs(c) ** (2 / p) * (w / 2 - ins), h / 2 + Math.sign(s) * Math.abs(s) ** (2 / p) * (h / 2 - ins)]);
+    }
+    let L = [0]; for (let i = 1; i <= K; i++) { const a = pts[i - 1], b = pts[i % K]; L.push(L[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+    const N = Math.round(L[K] / (n * 2)), at = []; let j = 0;
+    for (let k = 0; k < N; k++) { while (L[j] < L[K] * k / N) j++; at.push(pts[j % K]); }
+    return "M" + at[0].map(v => v.toFixed(1)).join(" ") + at.map((_, k) => { const q = at[(k + 1) % N]; return `A${bump} ${bump} 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; }).join("") + "Z";
+  };
+  const o = edge(n * .75, n * 1.08), i1 = edge(n * 1.7, n * 1.05), i2 = edge(n * 2.05, n * 1.02);
+  return svg(`0 0 ${w} ${h}`, `<path d="${o}" fill="#cbdcd2"/><path d="${o}" fill="none" stroke="#e9f3ec" stroke-width="2"/>
+    <path d="${i1}" fill="none" stroke="#a9c1b4" stroke-width="1.6"/><path d="${i1}" fill="none" stroke="#eef6f0" stroke-width="1.4" transform="translate(1.2 1.4)"/>
+    <path d="${i2}" fill="none" stroke="#b2c8bc" stroke-width="1.2" stroke-dasharray="2 5"/>`);
+}
+
+const PETAL = "M0 0 C -40 -62 -112 -112 -110 -186 C -106 -234 -60 -222 -40 -260 C -21 -294 21 -294 40 -260 C 60 -222 106 -234 110 -186 C 112 -112 40 -62 0 0Z";
+const ART = {
+  envBody: () => svg("0 0 520 330", `<rect width="520" height="330" fill="#e8e3d5"/>` +
+    paper("M0 0 L275 178 L0 330Z", "url(#gSide)") + paper("M520 0 L245 178 L520 330Z", "url(#gSide)") + paper("M0 330 L246 152 Q260 143 274 152 L520 330Z")),
+  envFlap: () => svg("0 0 520 330", paper("M0 0 L520 0 L276 200 Q260 212 244 200Z", "url(#gFlap)")),
+  envBack: () => svg("0 0 480 560", paper("M0 221 L228 8 Q240 -2 252 8 L480 221Z", "#f3eee1", "") + `<path d="M0 220H480V560H0Z" fill="#ddd6c4"/>`),
+  envFront: () => svg("0 0 480 340", paper("M0 0 L254 190 L0 340Z", "url(#gSide)") + paper("M480 0 L226 190 L480 340Z", "url(#gSide)") + paper("M0 340 L227 170 Q240 160 253 170 L480 340Z")),
+  envOpen: () => svg("0 0 480 580", paper("M0 240 L228 8 Q240 -2 252 8 L480 240Z", "#f3eee1", "") + `<path d="M0 239H480V580H0Z" fill="#ddd6c4"/>` +
+    `<g transform="translate(0 240)">${paper("M0 0 L254 190 L0 340Z", "url(#gSide)")}${paper("M480 0 L226 190 L480 340Z", "url(#gSide)")}${paper("M0 340 L227 170 Q240 160 253 170 L480 340Z")}</g>` +
+    `<svg x="185" y="365" width="110" height="110">${ART.seal()}</svg>`),
+  seal: () => svg("0 0 120 120", `<path d="${wax}" fill="url(#gWax)"/><path d="${wax}" fill="none" stroke="#d0645a" stroke-width="1.4" opacity=".5" transform="translate(1.5 1.8) scale(.97)"/>
+    <circle cx="60" cy="60" r="40" fill="#6b1112" stroke="#3c0607" stroke-width="3"/><circle cx="61" cy="61.5" r="40" fill="none" stroke="#c4574f" stroke-width="1.3" opacity=".7"/>
+    <g transform="translate(60 60)"><g transform="translate(1 1.6)">${leafRing(30, 14, "#3f0708")}</g>${leafRing(30, 14, "#a83a35")}
+    <polygon points="${star(20)}" fill="#3f0708" transform="translate(1.2 2)"/><polygon points="${star(20)}" fill="#b5443d"/><polygon points="${star(20)}" fill="none" stroke="#e08a7d" stroke-width=".9" opacity=".7"/></g>
+    <path d="M22 38 C 30 20 48 11 66 12 C 48 17 34 26 27 42Z" fill="#fff" opacity=".28"/>`),
+  anthW: () => anth("gWine", "#2e0412"), anthP: () => anth("gPink", "#6a2a48"),
+  calla: () => svg("0 0 200 300", `<path d="M96 196 C 100 235 92 268 76 298" stroke="url(#gStem)" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M98 226 C 66 192 32 132 40 82 C 47 42 92 40 124 6 C 128 44 170 58 164 110 C 158 162 124 194 98 226Z" fill="url(#gCalla)"/>
+    <path d="M49 88 C 56 56 98 50 120 22 C 126 58 158 70 154 102 C 142 136 112 154 94 154 C 66 146 48 118 49 88Z" fill="#3a0617"/>
+    <path d="M54 92 C 62 62 98 56 118 34 C 122 62 146 74 146 100 C 134 122 112 134 96 134 C 76 130 56 114 54 92Z" fill="#6d1533" opacity=".7"/>
+    <path d="M94 146 C 98 118 102 96 106 74" stroke="url(#gSpad)" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M40 96 C 54 128 80 146 100 144 C 124 140 146 122 160 98 C 162 158 126 192 98 226 C 68 194 42 146 40 96Z" fill="url(#gCalla)"/>
+    <path d="M58 132 C 68 162 82 188 97 210 M140 134 C 128 162 114 184 101 206 M98 150 L98 214" stroke="#d2668a" stroke-width="1.6" fill="none" opacity=".35"/>`),
+  peace: () => svg("0 0 180 290", `<path d="M92 228 C 94 252 88 272 78 288" stroke="url(#gStem)" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M92 240 C 24 206 8 104 98 6 C 172 88 172 204 92 240Z" fill="url(#gIvory)"/>
+    <path d="M94 232 C 92 160 94 80 98 14 M90 222 C 58 188 44 140 56 84 M96 222 C 126 188 138 140 130 86 M86 226 C 44 198 26 150 34 104 M100 226 C 142 196 154 152 150 110" stroke="#b9bd8c" stroke-width="1.5" fill="none" opacity=".7"/>
+    <path d="M92 226 C 88 190 92 158 98 126" stroke="url(#gSpad)" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M92 226 C 88 190 92 158 98 126" stroke="#a9812c" stroke-width="9" stroke-dasharray="1.5 4" fill="none" opacity=".5"/>`),
+  glad: () => svg("0 0 110 230", `<path d="M52 228 C 58 150 54 80 66 4" stroke="url(#gStem)" stroke-width="5" fill="none"/>
+    <g fill="#a9ba75"><path d="M66 6 C 60 14 60 22 65 28 C 72 20 71 12 66 6Z"/><path d="M58 24 C 50 30 50 40 58 46 C 64 40 64 30 58 24Z"/><path d="M72 32 C 80 38 80 48 71 54 C 66 46 66 38 72 32Z"/></g>
+    <path d="M52 48 C 40 54 42 70 54 74 C 64 68 62 54 52 48Z" fill="#fbfbef"/>` + bloom(74, 84, .62, 20) + bloom(42, 112, .78, -25) + bloom(72, 146, .9, 15) + bloom(38, 180, .95, -10)),
+  ranun: () => svg("-60 -60 120 120", [[52, 9], [42, 8], [33, 7], [24, 6], [15, 5]].map(([r, n], k) => Array.from({ length: n }, (_, i) =>
+    `<ellipse transform="rotate(${i * 360 / n + k * 23}) translate(0 ${-r * .55})" rx="${r * .46}" ry="${r * .45}" fill="${["#efe6c8", "#f6efd8", "#fbf6e4", "#f8f0cf", "#efe3a8"][k]}" stroke="#d3c48f" stroke-width=".8"/>`).join("")).join("") + `<circle r="7" fill="#b7bf6d"/>`),
+  vinyl: () => svg("0 0 300 300", `<circle cx="150" cy="150" r="149" fill="#141313"/>` + Array.from({ length: 21 }, (_, i) => `<circle cx="150" cy="150" r="${62 + i * 4}" fill="none" stroke="${i % 5 ? "#2c2a2a" : "#454141"}" stroke-width="1"/>`).join("") +
+    `<path d="M150 150 L88 16 A148 148 0 0 1 140 3Z M150 150 L212 284 A148 148 0 0 1 160 297Z" fill="#fff" opacity=".1"/>
+    <circle cx="150" cy="150" r="54" fill="url(#gLabel)"/><polygon points="${star(19)}" transform="translate(150 124)" fill="url(#gGold)"/><circle cx="150" cy="150" r="5" fill="#e9e2d0"/>
+    <text x="150" y="182" text-anchor="middle" fill="#f8e6b0" font-family="Lora,serif" font-size="17">22 · 12</text>
+    <path id="arc" d="M150 48 A102 102 0 0 1 252 150" fill="none"/><text transform="rotate(38 150 150)" fill="#efe9dc" font-family="Great Vibes,cursive" font-size="25"><textPath href="#arc" startOffset="6">Chúc mừng bố</textPath></text>`),
+  clip: () => svg("0 0 26 70", `<path d="M7 20 V54 a6 6 0 0 0 12 0 V14 a8.5 8.5 0 0 0 -17 0 V50" transform="translate(1.5 0)" fill="none" stroke="#8f8f8b" stroke-width="3" stroke-linecap="round"/><path d="M7 20 V54 a6 6 0 0 0 12 0 V14 a8.5 8.5 0 0 0 -17 0 V50" transform="translate(.8 -.6)" fill="none" stroke="#e4e4e0" stroke-width="1.2" stroke-linecap="round"/>`),
+  notes: () => svg("0 0 80 80", `<g fill="#fff" stroke="#fff"><ellipse cx="14" cy="60" rx="8" ry="6"/><ellipse cx="42" cy="52" rx="8" ry="6"/><path d="M21 60 V22 L49 14 V52 M21 31 L49 23" fill="none" stroke-width="3"/><ellipse cx="62" cy="36" rx="6" ry="4.6"/><path d="M67 36 V8 C 69 16 78 16 76 26" fill="none" stroke-width="2.6"/></g>`),
+  flower: () => svg("-310 -330 620 620", [0, 1, 2, 3, 4].map(i => `<g transform="rotate(${i * 72})"><g class="petal" style="--d:${.15 + i * .13}s"><path d="${PETAL}" fill="#fdfbf0"/><path d="${PETAL}" fill="#a5b46d" transform="translate(0 -7) scale(.955)"/><path d="${PETAL}" fill="#f3ecdb" transform="translate(0 -14) scale(.875)"/><path d="M0 -110 C -4 -150 2 -190 0 -226 M-10 -112 C -34 -140 -56 -158 -66 -184 M10 -112 C 34 -140 56 -158 66 -184" fill="none" stroke="#d3c8a8" stroke-width="2" opacity=".6"/></g></g>`).join("") + `<g class="petal" style="--d:.5s"><circle r="128" fill="#f3ecdb"/></g>`),
+};
+
+/* ---------- đổ nội dung ---------- */
+$$("[data-t]").forEach(e => e.textContent = THIEP[e.dataset.t]);
+$$("[data-art]").forEach(e => e.insertAdjacentHTML("beforeend", ART[e.dataset.art]()));
+$$("[data-lace]").forEach(e => e.innerHTML = lace(...e.dataset.lace.split(",").map(Number)));
+$("#peek").textContent = THIEP.thu[0];
+
+// khung cắt (x, y, bề rộng) trên ảnh 768×768
+const CROPS = { W: [170, 112, 590] };
+function crop(el, key, w, h) {
+  const [x, y, cw] = CROPS[key], ch = cw * h / w;
+  el.style.backgroundSize = `${768 / cw * 100}% ${768 / ch * 100}%`;
+  el.style.backgroundPosition = `${x / (768 - cw) * 100}% ${y / (768 - ch) * 100}%`;
+}
+$$("[data-crop]").forEach(e => crop(e, e.dataset.crop, ...e.dataset.size.split(",").map(Number)));
+
+const words = (t, d0, step) => t.split(" ").map((w, i) => `<span class="w" style="--d:${(d0 + i * step).toFixed(2)}s">${w}</span>`).join(" ");
+function fillLetter() {
+  let d = .7, html = `<h1 class="hi">${THIEP.chao}<br>${THIEP.chuc}</h1>`;
+  for (const p of [...THIEP.thu, THIEP.ket]) { html += `<p class="hand">${words(p, d, .045)}</p>`; d += p.split(" ").length * .045; }
+  $("#big").innerHTML = html + `<p class="sign w" style="--d:${d + .3}s">${THIEP.kyTen}</p>`;
+}
+$("#stars").innerHTML = Array.from({ length: 16 }, () => {
+  const s = 10 + Math.random() * 16, t = 8 + Math.random() * 8;
+  return `<i style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;opacity:${.4 + Math.random() * .5};animation-duration:${t}s;animation-delay:${-Math.random() * t}s">${svg("-20 -20 40 40", `<polygon points="${star(19)}" fill="url(#gGold)"/>`)}</i>`;
+}).join("");
+
+/* ---------- co giãn theo màn hình ---------- */
+function fit() {
+  const W = innerWidth, H = innerHeight, port = W / H < .85;
+  document.body.classList.toggle("portrait", port);
+  $$(".comp").forEach(c => {
+    const [w, h] = ((port && c.dataset.p) || c.dataset.l).split(",").map(Number);
+    const foot = c.closest("#s1") ? 0 : 66, k = Math.min((W - 16) / w, (H - foot - 24) / h, 1.5);
+    c.style.width = w + "px"; c.style.height = h + "px";
+    c.style.transform = `translate(0,${-foot / 2}px) scale(${k}) translate(-50%,-50%)`;
+  });
+  $("#bigLace").innerHTML = port ? lace(450, 790, 20) : lace(480, 670, 20);
+}
+
+/* ---------- nền xanh hoa chìm ---------- */
+function paintBg() {
+  const c = $("#bg"), W = c.width = innerWidth, H = c.height = innerHeight, g = c.getContext("2d");
+  let seed = 2212; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = "#566840"; g.fillRect(0, 0, W, H);
+  const U = Math.max(.6, Math.min(1.15, Math.min(W, H) / 800)), ink = g.strokeStyle = g.fillStyle = "#8b9a6c";
+  const flower = (x, y, s) => { g.fillStyle = ink; for (let i = 0, n = 8 + R() * 5; i < n; i++) { const a = R() * 6.28, l = s * (.6 + R() * .6); g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-l * .32, -l * .4, -l * .2, -l * .9, 0, -l); g.bezierCurveTo(l * .24, -l * .85, l * .3, -l * .4, 0, 0); g.fill(); g.restore(); } };
+  const branch = (x, y, a, l, w) => {
+    if (w < .8 || l < 16) return R() > .62 ? flower(x, y, 26 * U + R() * 20 * U) : 0;
+    const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y);
+    g.quadraticCurveTo(x + Math.cos(a + .35) * l * .5, y + Math.sin(a + .35) * l * .5, x2, y2); g.stroke();
+    if (R() > .78) flower(x2, y2, 20 * U + R() * 22 * U);
+    branch(x2, y2, a + .22 + R() * .55, l * .84, w * .72); branch(x2, y2, a - .28 - R() * .6, l * .82, w * .66);
+  };
+  g.globalAlpha = .5;
+  branch(-10, H * .98, -.9, 120 * U, 7 * U); branch(W * .3, -20, 2.2, 95 * U, 5 * U);
+  branch(W + 10, H * .75, -2.5, 115 * U, 6 * U); branch(W * .85, H + 10, -1.9, 90 * U, 5 * U);
+  for (let i = 0, n = W * H / 95; i < n; i++) { // vân ngang như vải thô
+    const x = R() * W - 30, y = R() * H, l = 14 + R() * 70, d = R() * 5 - 2.5;
+    g.globalAlpha = .05 + R() * .16; g.strokeStyle = R() > .42 ? "#2b3818" : "#a9b689"; g.lineWidth = .6 + R() * 1.3;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + d, x + l, y + d * .3); g.stroke();
+  }
+  g.globalAlpha = 1; const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.hypot(W, H) * .6);
+  v.addColorStop(0, "rgba(20,28,8,0)"); v.addColorStop(1, "rgba(20,28,8,.42)"); g.fillStyle = v; g.fillRect(0, 0, W, H);
+}
+let lastW = 0, rz;
+function resize() { fit(); clearTimeout(rz); rz = setTimeout(() => { if (innerWidth !== lastW || $("#bg").height < innerHeight) { lastW = innerWidth; paintBg(); } }, 120); }
+addEventListener("resize", resize); fit(); lastW = innerWidth; paintBg();
+
+/* ---------- chuyển màn ---------- */
+let cur = 1, busy = false;
+function show(n) {
+  if (n === cur) return;
+  const swap = () => {
+    $("#s" + cur).hidden = true; $("#s" + n).hidden = false; cur = n;
+    $("#s1").classList.toggle("open", n !== 1); $("#back").hidden = n === 1;
+    if (n === 3) fillLetter();
+    if (n === 6) $("#msg").innerHTML = `<span>${words(THIEP.loiNhan, 1.3, .13)}</span>`;
+  };
+  if (document.startViewTransition) document.startViewTransition(swap).finished.catch(() => {}); else swap();
+}
+function go(n) { history.pushState({ n }, ""); show(n); }
+history.replaceState({ n: 1 }, "");
+addEventListener("popstate", e => show(e.state?.n || 1));
+$("#sealBtn").onclick = () => { if (busy) return; busy = true; $("#s1").classList.add("open"); setTimeout(() => { busy = false; go(2); }, 620); };
+$$("[data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
+$("#back").onclick = () => history.back();
+
+/* ---------- nhạc: nhac.mp3 nếu có, không thì hộp nhạc tự viết ---------- */
+let on = false, file = null, noFile = false, ctx, out, timer, beatAt, step;
+const N = { G3: 196, A3: 220, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99 };
+const MEL = "D5 - B4|G4 - A4|B4 D5 E5|D5 - -|C5 - E5|D5 - B4|A4 B4 G4|A4 - -|D5 - B4|G4 - A4|B4 D5 G5|E5 - -|C5 E5 D5|B4 - G4|A4 - Fs4|G4 - -".split("|").map(b => b.split(" "));
+const CH = "G3 B3 D4|G3 B3 D4|E4 G4 B3|G3 B3 D4|C4 E4 G4|G3 B3 D4|A3 C4 E4|D4 Fs4 A3|G3 B3 D4|G3 B3 D4|E4 G4 B3|C4 E4 G4|A3 C4 E4|G3 B3 D4|D4 Fs4 A3|G3 B3 D4".split("|").map(b => b.split(" "));
+function pluck(f, t, v, len) {
+  [[1, 1], [2, .35], [4.02, .12]].forEach(([m, a]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * m;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len / Math.sqrt(m));
+    o.connect(g).connect(out); o.start(t); o.stop(t + len);
+  });
+}
+function tick() {
+  const B = .56;
+  while (beatAt < ctx.currentTime + 1.5) {
+    const bar = Math.floor(step / 3) % 16, b = step % 3, m = MEL[bar][b];
+    if (m !== "-") pluck(N[m] * 2, beatAt, .2, 2);
+    pluck(N[CH[bar][b]], beatAt, b ? .07 : .12, 1.7);
+    beatAt += B; step++;
+  }
+}
+function synth() {
+  if (!on) return;
+  out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination);
+  beatAt = ctx.currentTime + .1; step = 0; tick(); timer = setInterval(tick, 400);
+}
+function music() {
+  on = !on; $("#s4").classList.toggle("playing", on); $("#vinyl").setAttribute("aria-pressed", on);
+  if (!on) { file?.pause(); clearInterval(timer); if (out) { const o = out; out = null; o.gain.setTargetAtTime(0, ctx.currentTime, .08); setTimeout(() => o.disconnect(), 600); } return; }
+  ctx ??= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+  if (noFile) return synth();
+  if (!file) { file = new Audio("nhac.mp3"); file.loop = true; }
+  file.play().catch(e => { if (e.name === "AbortError") return; noFile = true; synth(); });
+}
+$("#vinyl").onclick = music;
+document.addEventListener("visibilitychange", () => { if (on && document.hidden) music(); });
+</script>
 </body>
 </html>
